@@ -1,60 +1,328 @@
-﻿# BHUMI AI â€” Voice-First Anime AI Companion & Desktop Assistant
+﻿<div align="center">
 
-BHUMI AI is a Windows-native, FastAPI-powered personal AI companion built around an **Immersive Full-Screen Anime Companion** interface (`Ctrl+1`), an optional always-on-top **Desktop Pet Companion** (`Ctrl+2`), and an expandable **Control Center** (`Ctrl+3`).
+# BHUMI AI
 
-It combines a low-latency local voice pipeline (single-word **`"Bhumi"`** wake word, WebRTC + Silero v5 ONNX neural VAD, CTranslate2 INT8 Whisper / Vosk / Google ASR, and EchoGuard barge-in interruption), durable `Asia/Kolkata` SQLite reminders with proactive follow-ups, a separate proactive companion check-in engine, hybrid Gemini Cloud + local Ollama LLMs, WhatsApp Web CDP integration, and explicit Windows WinRT Screen OCR.
+### Your Intelligent Personal AI Companion
+
+**Voice-First AI • Desktop Automation • Hybrid Intelligence**
+
+![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+
+[Features](#key-features) •
+[Architecture](#system-architecture) •
+[Installation](#installation) •
+[Roadmap](#roadmap)
+
+</div>
 
 ---
+
+## About BHUMI AI
+
+BHUMI AI is an intelligent, voice-first personal assistant designed
+to deliver an interactive and personalized desktop experience.
+
+It combines an expressive anime companion, natural voice interaction,
+hybrid cloud and local AI models, persistent memory, productivity
+management, and Windows desktop automation.
+
+Unlike conventional chatbots, BHUMI AI is designed to interact
+with the user's desktop environment and support everyday tasks
+through natural-language commands.
 
 ## Key Features
 
-- **Immersive Companion & 15-Expression Anime Rig (`frontend/avatar.js`, `frontend/index.html`)**:
-  - Full-screen companion stage (`Immersive Mode`, `Ctrl+1`) with Day / Dusk / Night scene themes, 3 switchable outfits (`cardigan`, `hoodie`, `uniform`), idle eye micro-saccades, live FFT audio lip-sync, and 15 expressions (`happy`, `excited`, `curious`, `thinking`, `confused`, `surprised`, `shy`, `blushing`, `sad`, `concerned`, `angry`, `jealous`, `sleeping`, `listening`, `speaking`).
-  - Floating always-on-top Windows overlay (`/companion`, `Ctrl+2`) and full dashboard (`Control Center`, `Ctrl+3`).
-- **Low-Latency Voice Pipeline & Live Diagnostics (`voice_pipeline.py`, `voice_models.py`, `perf_monitor.py`)**:
-  - Persistent 16 kHz `sounddevice` capture, vectorized DC high-pass + spectral noise reduction, WebRTC + Silero VAD, standalone `"Bhumi"` wake detection (rejecting confusable phrases), continuous conversation turns without repeating `"Bhumi"`, and real-time double-talk barge-in / self-echo guard.
-  - Real measured telemetry (`startup_ms`, wake latency, ASR latency, AI first-token & full response latency, TTS first-audio latency, live mic VU meter) exposed in Control Center (`Telemetry` and `Voice & Diagnostics`).
-- **Durable Natural-Language Reminders (`productivity.py`, `db_store.py`)**:
-  - Understands English, Hindi, and Hinglish dates, times, weekdays, recurrence (`har din`, `weekly`), relative durations (`30 minute baad`), multiple reminders per request, and clarifies ambiguous times instead of silently guessing.
-  - Backed by WAL SQLite + `Asia/Kolkata` APScheduler + 5-second overdue safety sweep, desktop Toast/WebSocket/voice alerts, snooze/delete voice commands, and completion follow-up tracking.
-- **Dedicated Proactive Companion Engine (`proactive_engine.py`)**:
-  - Evaluates actual pending priority tasks, upcoming deadlines, overdue reminders, and approved follow-ups to initiate contextual conversations while respecting DND, Quiet Hours, Busy Mode, daily caps, cooldowns, and active turns.
-- **Structured Long-Term Memory & Security (`db_store.py`, `ai_providers.py`, `server.py`)**:
-  - Separate persistent storage for user-approved memories (`preference`, `project`, `goal`, `fact`), frequent command stats, conversation history, research summaries, JSON export (`/api/memory/export`), and full reset (`/api/memory/reset`).
-  - Optional `BHUMI_API_TOKEN` auth middleware, Fernet encrypted secrets, `<UNTRUSTED_DATA>` prompt isolation, AST safe calculator, path sandboxing, and redacted logs.
+| Feature | Description |
+|---|---|
+| Anime AI Companion | Interactive avatar with 15 emotional expressions and audio-driven lip synchronization |
+| Voice Interaction | Wake-word detection, continuous conversation and interruption handling |
+| Hybrid Intelligence | Google Gemini cloud AI and optional local Ollama inference |
+| Persistent Memory | SQLite-backed preferences, goals and conversation history |
+| Smart Reminders | Natural-language reminders, recurring schedules and follow-ups |
+| Desktop Automation | Windows system controls and productivity commands |
+| Screen Intelligence | Explicit screen capture and OCR-based understanding |
+| WhatsApp Integration | Optional WhatsApp Web browser integration |
+| Proactive Assistance | Context-aware check-ins and task prioritization |
+| Privacy Controls | Sleep mode, DND, quiet hours and optional API authentication |
+| Live Diagnostics | Microphone monitoring and latency measurements |
+| Desktop Companion | Optional floating always-on-top companion |
 
----
+## System Architecture
 
-## Requirements & Architecture
+```mermaid
+flowchart TD
+    A[User] --> B[Voice or Text Input]
+    B --> C[Voice Pipeline]
+    B --> D[Companion Interface]
+    C --> E[FastAPI Backend]
+    D <--> E
+    E --> F[Command Router]
+    F --> G[Hybrid AI Engine]
+    G --> H[Google Gemini]
+    G --> I[Local Ollama]
+    F --> J[Desktop Automation]
+    F --> K[WhatsApp Integration]
+    F --> L[Screen OCR]
+    F --> M[Productivity Engine]
+    F <--> N[(SQLite Database)]
+    M <--> N
+    E --> O[Voice and Avatar Response]
+    O --> D
+```
 
-- **OS**: Windows 10 / 11 (x64), Python 3.10â€“3.12
-- **Installation Guide**: [WINDOWS_SETUP.md](WINDOWS_SETUP.md)
-- **System Architecture**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+BHUMI AI uses modular backend services, asynchronous request
+handling, bounded background workers, streaming responses
+and WebSocket-based real-time communication.
 
----
+## Technology Stack
 
-## Quick Start (PowerShell)
+| Category | Technologies |
+|---|---|
+| Programming | Python, JavaScript |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | FastAPI, Uvicorn, AsyncIO |
+| Artificial Intelligence | Google Gemini, Ollama |
+| Speech Recognition | Whisper, Vosk, Google ASR |
+| Speech Synthesis | Edge TTS, pyttsx3 |
+| Audio Processing | NumPy, SciPy, SoundDevice |
+| Voice Detection | WebRTC VAD, Silero ONNX |
+| Database | SQLite |
+| Scheduling | APScheduler |
+| Automation | PyAutoGUI, PyWin32 |
+| Screen OCR | Windows WinRT OCR |
+| Communication | REST APIs, SSE, WebSockets, CDP |
+| Testing | pytest |
+| Version Control | Git, GitHub |
+
+## Interface Modes
+
+| Shortcut | Interface |
+|---|---|
+| Ctrl + 1 | Immersive Anime Companion |
+| Ctrl + 2 | Floating Desktop Companion |
+| Ctrl + 3 | Control Center |
+
+Say **"Bhumi"** to activate the voice assistant.
+
+## Installation
+
+### Prerequisites
+
+- Windows 10 or Windows 11
+- Python 3.10 - 3.12
+- Git
+- Microphone and speakers
+- Internet connection for cloud AI and initial model downloads
+- Ollama for optional local LLM inference
+
+### Clone Repository
+
+```bash
+git clone https://github.com/daksh-mehra-12/BHUMI-AI.git
+cd BHUMI-AI
+```
+
+### Create Virtual Environment
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-copy .env.example .env
-python run.py
 ```
 
-- Open `http://127.0.0.1:8000` (launches directly into **Immersive Mode**; press `Ctrl+1` / `Ctrl+2` / `Ctrl+3` to switch modes).
-- Optional offline speech models (`silero_vad.onnx`, `vosk-model-small-en-in-0.4`, `whisper-tiny`) can be downloaded on demand from `Control Center -> Voice & Diagnostics` or `python -c "import voice_models; voice_models.download_silero_vad(); voice_models.download_whisper_model('tiny')"`.
+### Install Dependencies
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Configure Environment
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Configure the required environment variables:
+
+| Variable | Purpose |
+|---|---|
+| GEMINI_API_KEY | Gemini cloud AI |
+| OLLAMA_HOST | Local AI inference |
+| OPENWEATHER_API_KEY | Optional weather service |
+| NEWS_API_KEY | Optional news service |
+| BHUMI_API_TOKEN | Optional API authentication |
+
+Never commit real API keys or private credentials.
+
+### Run Application
+
+```powershell
+.\.venv\Scripts\python.exe run.py
+```
+
+Open:
+
+**http://127.0.0.1:8000**
+
+### Run Desktop Companion
+
+```powershell
+.\.venv\Scripts\python.exe run.py --companion
+```
+
+### Optional Local AI
+
+Install Ollama and download a compact model:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Offline functionality depends on the installed models and
+selected services.
+
+## Project Structure
+
+```text
+BHUMI-AI/
+|
+|-- frontend/
+|   |-- index.html
+|   |-- app.js
+|   |-- avatar.js
+|   |-- styles.css
+|   |-- companion.html
+|   |-- companion.js
+|   `-- companion.css
+|
+|-- assets/
+|-- docs/
+|-- tests/
+|
+|-- run.py
+|-- server.py
+|-- assistant.py
+|-- ai_gemini.py
+|-- ai_providers.py
+|-- avatar_state.py
+|-- voice.py
+|-- voice_pipeline.py
+|-- voice_models.py
+|-- personality.py
+|-- lifecycle.py
+|-- desktop_companion.py
+|-- whatsapp_service.py
+|-- vision_ocr.py
+|-- proactive_engine.py
+|-- priority_tasks.py
+|-- productivity.py
+|-- db_store.py
+|-- perf_monitor.py
+|-- requirements.txt
+|-- .env.example
+|-- .gitignore
+|-- WINDOWS_SETUP.md
+|-- LICENSE
+`-- README.md
+```
+
+## Engineering Highlights
+
+- Modular service-oriented backend
+- Asynchronous and multithreaded processing
+- Hybrid cloud and local AI inference
+- Real-time WebSocket communication
+- Streaming AI responses
+- Persistent SQLite storage
+- Natural-language command routing
+- Audio-driven avatar expressions
+- Voice interruption and echo handling
+- Configurable proactive assistance
+- Automated regression testing
+
+## Privacy and Security
+
+BHUMI AI is designed primarily for local desktop use.
+
+- Environment-based credential management
+- Optional API-token authentication
+- Encrypted secret storage
+- Configurable memory controls
+- Explicit screen OCR
+- Quiet hours and do-not-disturb controls
+- Gitignored private runtime files
+
+Cloud AI features may transmit selected inputs to the configured
+provider. WhatsApp Web integration requires an authorized browser
+session and is not an official WhatsApp API.
+
+Do not expose the desktop-control backend directly to the
+public internet.
+
+## Testing
+
+Run the automated test suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+The repository includes tests covering voice interaction,
+conversation lifecycle, reminders, persistence, desktop
+companion functionality, WhatsApp integration and API security.
+
+Hardware-dependent functionality requires testing on the
+target Windows machine.
+
+## Documentation
+
+- [Windows Installation Guide](WINDOWS_SETUP.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+
+## Roadmap
+
+- [x] Voice-first AI assistant
+- [x] Interactive anime companion
+- [x] Hybrid AI inference
+- [x] Persistent memory
+- [x] Smart reminders
+- [x] Desktop automation
+- [x] WhatsApp Web integration
+- [x] Screen OCR
+- [x] Proactive assistance
+- [ ] Advanced 3D avatar and gestures
+- [ ] Windows executable
+- [ ] Windows installer
+- [ ] Public interactive demo
+- [ ] Expanded hardware testing
+
+## Developer
+
+<div align="center">
+
+### Daksh Mehra
+
+**AI & Data Science | Python Developer | AI/ML Enthusiast**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Daksh%20Mehra-181717?style=for-the-badge&logo=github)](https://github.com/daksh-mehra-12)
+
+</div>
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).
 
 ---
 
-## Verification & Troubleshooting
+<div align="center">
 
-```powershell
-python -m pytest -v
-```
+**BHUMI AI - Beyond Conversations, Towards Intelligent Companionship.**
 
-- **No Gemini API key configured**: Offline rule handlers, reminders, WhatsApp CDP, WinRT OCR, local Ollama, and local Whisper/Vosk continue working without cloud keys; configure `GEMINI_API_KEY` in `.env` for cloud LLM chat.
-- **Microphone not detected**: Check Windows microphone privacy permissions and pick your device in `Control Center -> Voice & Diagnostics -> Active Microphone`.
-- **Clean Git Hygiene**: `.env`, `data/`, `logs/`, and runtime databases are excluded via `.gitignore`. Never commit API keys.
+If you find this project useful, consider giving it a star.
 
+</div>
