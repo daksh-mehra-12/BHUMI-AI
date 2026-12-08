@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHUMI Desktop Companion</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="companion.css">
+</head>
+<body class="cutout-mode">
+  <div class="comp-shell" id="companionShell">
+    <!-- Slim Top Draggable Bar -->
+    <div class="comp-topbar">
+      <div class="comp-drag-area" id="compDragArea" title="Drag BHUMI anywhere on screen">
+        <span class="comp-dot" id="compStateDot"></span>
+        <span class="comp-state-label" id="compStateLabel">BHUMI • READY</span>
+      </div>
+      <div class="comp-top-actions">
+        <button type="button" class="comp-icon-btn" id="compCompactBtn" title="Toggle Compact / Full Mode"><i class="fa-solid fa-compress"></i></button>
+        <button type="button" class="comp-icon-btn active" id="compPinBtn" title="Toggle Always-on-Top"><i class="fa-solid fa-thumbtack"></i></button>
+        <button type="button" class="comp-icon-btn" id="compHideBtn" title="Hide to Tray"><i class="fa-solid fa-eye-slash"></i></button>
+        <button type="button" class="comp-icon-btn" id="compMinBtn" title="Minimize"><i class="fa-solid fa-minus"></i></button>
+        <button type="button" class="comp-icon-btn" id="compSettingsBtn" title="Companion Settings"><i class="fa-solid fa-gear"></i></button>
+        <button type="button" class="comp-icon-btn danger" id="compExitBtn" title="Exit Companion"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+
+    <!-- Primary Living Character Stage -->
+    <div class="comp-stage-wrap" id="compCharacterArea" title="Click BHUMI to react or talk">
+      <div id="bhumiCompanionStage" class="comp-avatar-stage"></div>
+    </div>
+
+    <!-- Optional Confirmation Prompt (Only when sensitive/ambiguous action needs approval) -->
+    <div class="comp-confirm-strip" id="compConfirmStrip">
+      <span id="compConfirmMsg">Confirm action?</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="compConfirmBtns"></div>
+    </div>
+
+    <!-- Minimal Subtitles & Voice Controls -->
+    <div class="comp-bottom-dock">
+      <div class="comp-subtitle" id="compSubtitleBox" style="display:none;">Ready! Say "Bhumi" anytime.</div>
+
+      <div class="comp-controls-bar comp-input-row-wrap">
+        <button type="button" class="comp-mic-btn" id="compMicBtn" title="Enable/Disable Listening">
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+        <input type="text" class="comp-chat-input" id="compChatInput" placeholder="Ask BHUMI or say 'Bhumi'...">
+        <button type="button" class="comp-send-btn" id="compSendBtn" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+        <button type="button" class="comp-pill-btn" id="compStopVoiceBtn" style="display:none;" title="Interrupt Speaking">Stop</button>
+        <button type="button" class="comp-pill-btn" id="compSleepBtn" title="Put BHUMI to Sleep / Wake">Sleep</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Companion Settings Drawer -->
+    <div class="comp-settings-drawer" id="compSettingsDrawer">
+      <div class="comp-set-header">
+        <span><i class="fa-solid fa-sliders"></i> Companion Settings</span>
+        <button type="button" class="comp-icon-btn" id="compCloseSettingsBtn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="comp-set-row">
+        <span>Avatar Size</span>
+        <input type="range" id="compSizeRange" min="0.65" max="1.45" step="0.05" value="1.0">
+      </div>
+      <div class="comp-set-row">
+        <span>Animation Quality</span>
+        <select id="compQualitySelect">
+          <option value="low">Low (Battery/Code Safe)</option>
+          <option value="balanced">Balanced (Recommended)</option>
+          <option value="high">High (60fps Smooth)</option>
+        </select>
+      </div>
+      <div class="comp-set-row">
+        <span>Always on Top</span>
+        <input type="checkbox" id="compSetAlwaysOnTop" checked>
+      </div>
+      <div class="comp-set-row">
+        <span>Transparent Cutout BG</span>
+        <input type="checkbox" id="compSetCutout" checked>
+      </div>
+      <div class="comp-set-row">
+        <span>Window Opacity</span>
+        <input type="range" id="compOpacityRange" min="0.40" max="1.00" step="0.04" value="0.96">
+      </div>
+      <div class="comp-set-row" title="Use Ctrl+Alt+B or Tray Icon to disable Click-Through">
+        <span>Click-Through (Ctrl+Alt+B)</span>
+        <input type="checkbox" id="compSetClickThrough">
+      </div>
+      <div class="comp-set-row">
+        <span>Subtitles</span>
+        <input type="checkbox" id="compSetSubtitles" checked>
+      </div>
+      <div class="comp-set-row">
+        <span>Voice Profile</span>
+        <select id="compVoiceSelect">
+          <option value="hi-IN-SwaraNeural">Swara (Hindi/Hinglish)</option>
+          <option value="en-IN-NeerjaNeural">Neerja (Indian English)</option>
+        </select>
+      </div>
+      <div class="comp-set-row">
+        <span>Speech Speed</span>
+        <input type="range" id="compSpeedRange" min="0.75" max="1.35" step="0.05" value="1.05">
+      </div>
+      <div class="comp-set-row">
+        <span>Expression Intensity</span>
+        <input type="range" id="compExprIntRange" min="0.25" max="1.5" step="0.05" value="1.0">
+      </div>
+      <div class="comp-set-row">
+        <span>Jealousy Intensity</span>
+        <input type="range" id="compJealousIntRange" min="0.0" max="1.0" step="0.05" value="0.85">
+      </div>
+      <div class="comp-set-row">
+        <span>Personality Preset</span>
+        <select id="compPersonalitySelect">
+          <option value="professional">1. Professional</option>
+          <option value="friendly">2. Friendly</option>
+          <option value="cute">3. Cute</option>
+          <option value="playfully_jealous">4. Playfully Jealous</option>
+          <option value="extra_expressive">5. Extra Expressive</option>
+        </select>
+      </div>
+      <div class="comp-set-row">
+        <span>Microphone Mode</span>
+        <select id="compMicModeSelect">
+          <option value="browser">Browser Speech</option>
+          <option value="desktop">PC Desktop Mic</option>
+        </select>
+      </div>
+      <div class="comp-set-row">
+        <span>"Bhumi" Wake Word</span>
+        <input type="checkbox" id="compSetWakeWord" checked>
+      </div>
+      <div class="comp-set-row">
+        <span>Auto-Start with Windows</span>
+        <input type="checkbox" id="compSetAutostart">
+      </div>
+      <div class="comp-set-row">
+        <span>Do Not Disturb</span>
+        <input type="checkbox" id="compSetDnd">
+      </div>
+      <div class="comp-set-row">
+        <span>Avatar Engine</span>
+        <select id="compPluginSelect">
+          <option value="bhumi-holo-avatar">BHUMI Anime Rig</option>
+          <option value="neural-orb">3D Neural Orb</option>
+          <option value="external-vrm-bridge">Live2D / VRM Bridge</option>
+        </select>
+      </div>
+
+      <div class="comp-set-actions">
+        <button type="button" class="comp-pill-btn" id="compResetPosBtn">Reset Position</button>
+        <button type="button" class="comp-pill-btn" id="compEnablePermsBtn">Allow Permissions</button>
+        <button type="button" class="comp-pill-btn" id="compOpenConsoleBtn">Full Console</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Corner Resize Handle -->
+    <div class="comp-resize-grip" id="compResizeGrip" title="Resize companion window"></div>
+  </div>
+
+  <script src="avatar.js"></script>
+  <script src="companion.js"></script>
+</body>
+</html>

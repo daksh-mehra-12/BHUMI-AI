@@ -51,6 +51,8 @@ pytestdebug.log
 
 # Environment variables & secrets
 .env
+.env.*
+!.env.example
 .env.local
 .env.*.local
 
@@ -65,12 +67,24 @@ venv.bak/
 # Project generated runtime directories and files
 logs/
 *.log
+*.bak
+*.tmp
 Screenshots/
 Photos/
 Recordings/
 QRCodes/
+data/
+models/
+**/*_profile/
+**/companion_profile/
+**/whatsapp_profile/
+*.db
+*.db-wal
+*.db-shm
+.secret.key
 notes.txt
 todo.json
+tmp/
 
 # IDEs and Editors
 .vscode/
@@ -90,3 +104,36 @@ todo.json
 ehthumbs.db
 Thumbs.db
 desktop.ini
+
+# BHUMI AI - secrets and private runtime data
+.env
+.env.*
+!.env.example
+data/
+logs/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.log
+*.key
+*.pem
+*.p12
+*.pfx
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+*.spec
+*.pyc
+models/
+downloads/
+browser_profiles/
+companion_profile/
+whatsapp_profile/
+Crashpad/

@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHUMI AI — 3D Emotionally Intelligent Agentic OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Full-Viewport 3D Neural Starfield Background -->
+  <canvas id="bgCanvas3D"></canvas>
+  <div class="hud-bg-grid"></div>
+  <div class="ambient-glow glow-cyan" id="ambientGlow1"></div>
+  <div class="ambient-glow glow-purple" id="ambientGlow2"></div>
+
+  <!-- HUD Toast Container (replaces blocking native alerts) -->
+  <div id="hudToastContainer" class="hud-toast-container"></div>
+
+  <!-- One-Click Audio & Wake Word Activation Overlay Pill (unobtrusive floating prompt until first click) -->
+  <div id="wakeUnlockBanner" class="wake-unlock-banner" onclick="activateBhumiSession()">
+    <div class="unlock-pulse"></div>
+    <i class="fa-solid fa-sparkles"></i>
+    <span>Click anywhere or here to wake <b>BHUMI</b> (Unlocks Voice, EQ Greeting &amp; <b>"Bhumi"</b>)</span>
+    <button type="button" class="unlock-btn">Wake BHUMI</button>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODE 1 (DEFAULT HOME): IMMERSIVE FULL-SCREEN ANIME COMPANION VIEW      -->
+  <!-- ====================================================================== -->
+  <div id="immersiveRoot" class="immersive-root scene-studio">
+    <div id="immersiveBackdrop" class="immersive-backdrop">
+      <div class="imm-sky-backdrop"></div>
+      <div class="imm-city-skyline" aria-hidden="true"></div>
+      <div class="imm-window-frame" aria-hidden="true"></div>
+      <div class="imm-light-rays" aria-hidden="true"></div>
+      <div class="imm-window-glow"></div>
+      <div class="imm-desk-lamp-glow" aria-hidden="true"></div>
+      <div class="imm-bokeh-layer" id="immBokehLayer">
+        <span class="bokeh-orb b1"></span>
+        <span class="bokeh-orb b2"></span>
+        <span class="bokeh-orb b3"></span>
+        <span class="bokeh-orb b4"></span>
+        <span class="bokeh-orb b5"></span>
+        <span class="bokeh-orb b6"></span>
+      </div>
+      <div class="imm-floor-Horizon"></div>
+    </div>
+
+    <!-- Minimal Top HUD Overlay (Subtle until hovered / active) -->
+    <div class="imm-top-bar" id="immTopBar">
+      <div class="imm-status-pill" id="immStatusPill">
+        <span class="imm-status-dot" id="immStatusDot"></span>
+        <span id="immStatusText">READY • SAY "BHUMI"</span>
+      </div>
+
+      <div class="imm-top-controls" id="immTopControls">
+        <div class="imm-mode-group" title="Switch Experience Mode (Ctrl+1 / Ctrl+2 / Ctrl+3)">
+          <button type="button" class="imm-pill active" id="modeBtnImmersive" onclick="switchAppMode('immersive')">Immersive <kbd>^1</kbd></button>
+          <button type="button" class="imm-pill" id="modeBtnCompanion" onclick="switchAppMode('companion')">Desktop Pet <kbd>^2</kbd></button>
+          <button type="button" class="imm-pill" id="modeBtnControl" onclick="switchAppMode('control')">Control Center <kbd>^3</kbd></button>
+        </div>
+
+        <select id="immOutfitSelect" class="imm-select" onchange="changeAvatarOutfit(this.value)" title="Switch BHUMI Outfit">
+          <option value="cardigan">Outfit: Cyber Cardigan</option>
+          <option value="hoodie">Outfit: Cozy Hoodie</option>
+          <option value="uniform">Outfit: Academy Blazer</option>
+        </select>
+
+        <select id="immThemeSelect" class="imm-select" onchange="setEnvironmentTheme(this.value)" title="Lighting Atmosphere">
+          <option value="studio">Scene: Studio Obsidian</option>
+          <option value="day">Scene: Daylight</option>
+          <option value="dusk">Scene: Golden Dusk</option>
+          <option value="night">Scene: Neon Night</option>
+          <option value="auto">Scene: Auto Time</option>
+        </select>
+
+        <button type="button" class="imm-icon-btn" id="immCamBtn" onclick="toggleCameraVision()" title="Webcam Presence Vision (See Me)">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+        <button type="button" class="imm-icon-btn" id="immMusicBtn" onclick="toggleAmbientMusic()" title="Ambient Calm Pad">
+          <i class="fa-solid fa-music"></i>
+        </button>
+        <button type="button" class="imm-icon-btn" id="immSleepBtn" onclick="toggleSleepStandby()" title="Sleep / Wake">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button type="button" class="imm-icon-btn" id="immMuteBtn" onclick="toggleManualMute()" title="Mute / Unmute">
+          <i class="fa-solid fa-volume-high"></i>
+        </button>
+        <button type="button" class="imm-icon-btn" onclick="switchAppMode('control', 'voice')" title="Voice &amp; Mic Diagnostics">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- CENTERPIECE: FULL-SCREEN ANIME COMPANION CHARACTER -->
+    <div class="imm-stage-container" id="immStageContainer">
+      <div class="imm-mood-chip" id="immMoodChip">
+        <i class="fa-solid fa-sparkles"></i>
+        <span id="immMoodLabel">Warm</span>
+        <span class="imm-expr-tag" id="immExprLabel">• warm_smile</span>
+      </div>
+
+      <div id="immStageClickWrap" class="imm-stage-click-wrap" title="Click BHUMI to interact or talk">
+        <div id="immersiveAvatarStage" class="bhumi-avatar-stage immersive-avatar-stage"></div>
+      </div>
+
+      <!-- Subtle floating live audio level ring + subtitle overlay -->
+      <div class="imm-subtitle-wrap" id="immSubtitleWrap">
+        <div class="imm-subtitle-badge" id="immSubtitleSpeaker">BHUMI</div>
+        <div class="imm-subtitle-text" id="immSubtitleText">
+          Namaste! Bas <b>"Bhumi"</b> bolkar mujhse baat karo — ya neeche mic dabao.
+        </div>
+      </div>
+
+      <!-- Quick Collapsible Text Input Pill (Hidden cleanly by default unless toggled) -->
+      <div class="imm-chat-pill" id="immChatPill" style="display: none; position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 22;">
+        <input type="text" id="immTextInput" placeholder='Speak "Bhumi..." or type a message to BHUMI...'>
+        <button type="button" class="send-btn" id="immSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- Minimal Bottom-Right Action Dock -->
+    <div class="imm-bottom-dock">
+      <button type="button" class="imm-dock-btn" id="immBargeInBtn" style="display:none;" onclick="triggerBargeIn()" title="Interrupt Speaking">
+        <i class="fa-solid fa-hand"></i> Interrupt
+      </button>
+      <button type="button" class="imm-dock-btn" id="immTypeToggleBtn" onclick="toggleImmersiveInput()" title="Type a message (/)">
+        <i class="fa-solid fa-keyboard"></i>
+      </button>
+      <button type="button" class="imm-dock-btn" onclick="switchAppMode('control', 'voice')" title="Voice &amp; Mic Settings">
+        <i class="fa-solid fa-wave-square"></i>
+      </button>
+      <button type="button" class="imm-mic-fab" id="immMicBtn" onclick="toggleSpeech()" title="Talk / Listen to BHUMI">
+        <span class="imm-mic-vu" id="immMicVuRing"></span>
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODE 3: CONTROL CENTER (EXISTING FULL OPERATING DASHBOARD PRESERVED)   -->
+  <!-- ====================================================================== -->
+  <div class="app-container mode-hidden" id="controlCenterRoot">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="core-reactor">
+          <div class="reactor-ring"></div>
+          <div class="reactor-ring ring-inner"></div>
+          <div class="reactor-core"></div>
+        </div>
+        <div class="brand-text">
+          <h1>BHUMI<span>AI</span></h1>
+          <span class="sub-brand">AGENTIC EQ V3.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-atom"></i>
+          <span>3D Neural Core</span>
+        </button>
+        <button class="nav-item" data-tab="assistant">
+          <i class="fa-solid fa-comments"></i>
+          <span>Full Console</span>
+        </button>
+        <button class="nav-item" data-tab="system">
+          <i class="fa-solid fa-microchip"></i>
+          <span>Telemetry</span>
+        </button>
+        <button class="nav-item" data-tab="productivity">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Productivity</span>
+        </button>
+        <button class="nav-item" data-tab="media">
+          <i class="fa-solid fa-camera"></i>
+          <span>Media Studio</span>
+        </button>
+        <button class="nav-item" data-tab="utilities">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <span>Utility Suite</span>
+        </button>
+        <button class="nav-item" data-tab="weather-news">
+          <i class="fa-solid fa-cloud-sun"></i>
+          <span>Weather &amp; News</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <i class="fa-solid fa-terminal"></i>
+          <span>Audit Logs</span>
+        </button>
+        <button class="nav-item" data-tab="whatsapp">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>WhatsApp Hub <small id="waUnreadBadge" class="wa-unread-pill" style="display:none;">0</small></span>
+        </button>
+        <button class="nav-item" data-tab="priorities">
+          <i class="fa-solid fa-bullseye"></i>
+          <span>Priorities &amp; Inbox</span>
+        </button>
+        <button class="nav-item" data-tab="brain-vision">
+          <i class="fa-solid fa-microscope"></i>
+          <span>AI, Voice &amp; OCR</span>
+        </button>
+        <button class="nav-item" data-tab="voice">
+          <i class="fa-solid fa-wave-square"></i>
+          <span>Voice &amp; Diagnostics</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Privacy &amp; Storage</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="eq-mini-card" id="sidebarEqCard">
+          <div class="eq-row">
+            <span>BHUMI Mood</span>
+            <b id="bhumiMoodLabel">Warm</b>
+          </div>
+          <div class="eq-row">
+            <span>Your Vibe</span>
+            <b id="userEmotionLabel">Neutral</b>
+          </div>
+        </div>
+        <div class="quick-status">
+          <span class="pulse-dot"></span>
+          <span id="ws-indicator">Core Linked</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-viewport">
+      <!-- TOP HUD HEADER -->
+      <header class="hud-header">
+        <div class="hud-left">
+          <div class="ai-state-badge" id="aiStateBadge">
+            <i class="fa-solid fa-circle-nodes"></i>
+            <span id="aiStateText">BHUMI ONLINE</span>
+          </div>
+
+          <!-- Wake Word Toggle Pill -->
+          <button type="button" class="wake-pill active" id="wakeWordBtn" onclick="toggleWakeWord()" title="Hands-free activation with 'Bhumi'">
+            <span class="wake-dot"></span>
+            <span id="wakeWordStatusText">Wake Word: BHUMI</span>
+          </button>
+
+          <!-- Sleep Standby, DND & Mute Quick Pills -->
+          <button type="button" class="hud-btn-sm" id="sleepBtn" onclick="toggleSleepStandby()" title="Switch between Active Conversation and Wake-Word Sleep Standby">
+            <i class="fa-solid fa-moon"></i> <span id="sleepBtnLabel">Sleep</span>
+          </button>
+          <button type="button" class="hud-btn-sm" id="dndBtn" onclick="toggleDndMode()" title="Do Not Disturb mode">
+            <i class="fa-solid fa-bell-slash"></i> <span id="dndBtnLabel">DND</span>
+          </button>
+          <button type="button" class="hud-btn-sm" id="muteBtn" onclick="toggleManualMute()" title="Manual Mute / Unmute">
+            <i class="fa-solid fa-volume-xmark"></i> <span id="muteBtnLabel">Mute</span>
+          </button>
+
+          <!-- Companion / Proactive Speech Toggle (opt-in) -->
+          <div class="speech-toggle-box" title="Optional proactive check-ins when idle">
+            <label class="switch">
+              <input type="checkbox" id="companionToggle" onchange="updatePrivacySetting('idle_companion_enabled', this.checked)">
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label"><i class="fa-solid fa-heart-pulse"></i> Companion</span>
+          </div>
+
+          <div class="speech-toggle-box" title="Enable voice output">
+            <label class="switch">
+              <input type="checkbox" id="ttsToggle" checked>
+              <span class="slider round"></span>
+            </label>
+            <span class="toggle-label"><i class="fa-solid fa-volume-high"></i> Voice</span>
+          </div>
+
+          <div class="mic-toggle-box">
+            <span class="toggle-label"><i class="fa-solid fa-microphone"></i></span>
+            <div class="mic-mode-group">
+              <button type="button" class="mic-pill active" id="micBtnBrowser" onclick="switchMicMode('browser')" title="Browser Web Speech">Browser</button>
+              <button type="button" class="mic-pill" id="micBtnDesktop" onclick="switchMicMode('desktop')" title="PC Desktop Microphone (Works in Brave too)">Desktop</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" class="hud-btn-sm pill-active" onclick="switchAppMode('immersive')" title="Return to Immersive Companion (Ctrl+1)">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Immersive (Ctrl+1)
+          </button>
+          <div class="telemetry-mini-pill">
+            <i class="fa-solid fa-microchip"></i>
+            <span>CPU: <b id="miniCpu">--%</b></span>
+          </div>
+          <div class="telemetry-mini-pill">
+            <i class="fa-solid fa-memory"></i>
+            <span>RAM: <b id="miniRam">--%</b></span>
+          </div>
+          <div class="clock-display" id="hudClock">00:00:00 PM</div>
+        </div>
+      </header>
+
+      <!-- TAB 1: 3D NEURAL CORE & AGENTIC COMPANION HOME -->
+      <section class="tab-pane active" id="pane-dashboard">
+        <!-- HERO 3D AGENTIC STAGE -->
+        <div class="agent-stage-grid">
+          <!-- LEFT: EXPRESSIVE ANIMATED FEMALE BHUMI AVATAR STAGE -->
+          <div class="hud-card orb-stage-card" id="orbStageCard">
+            <div class="stage-top-meta">
+              <span class="stage-tag"><i class="fa-solid fa-sparkles"></i> BHUMI AVATAR CORE</span>
+              <span class="eq-pill" id="heroEqPill"><i class="fa-solid fa-heart"></i> Warm &amp; Ready</span>
+            </div>
+
+            <div class="orb-canvas-wrap" id="orbClickTrigger" title="Click Avatar to Talk to BHUMI">
+              <div id="bhumiAvatarStage" class="bhumi-avatar-stage"></div>
+              <div class="orb-center-label" id="orbStateCaption">TAP TO SPEAK</div>
+            </div>
+
+            <div class="orb-stage-footer">
+              <h2 class="bhumi-title">Hi, I'm <span class="highlight">BHUMI</span></h2>
+              <p class="bhumi-subtitle" id="bhumiSubtitleText">
+                Say <b>"Bhumi"</b> anytime — main aapke tasks, reminders aur WhatsApp handle karti hoon.
+              </p>
+
+              <div class="quick-action-bar centered-actions">
+                <button type="button" class="action-btn" id="launchCompanionBtn" onclick="launchDesktopCompanion()"><i class="fa-solid fa-up-right-from-square"></i> Desktop Companion</button>
+                <button type="button" class="action-btn" onclick="switchTab('priorities')"><i class="fa-solid fa-bullseye"></i> Priorities</button>
+                <button type="button" class="action-btn" onclick="quickPrompt('meri screen dekho')"><i class="fa-solid fa-eye"></i> Screen OCR</button>
+                <button type="button" class="action-btn" onclick="quickPrompt('open youtube')"><i class="fa-brands fa-youtube"></i> YouTube</button>
+                <button type="button" class="action-btn" onclick="quickPrompt('open notepad')"><i class="fa-solid fa-file-pen"></i> Notepad</button>
+                <button type="button" class="action-btn" onclick="quickPrompt('open calculator')"><i class="fa-solid fa-calculator"></i> Calculator</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: LIVE AGENTIC CONVERSATION STREAM -->
+          <div class="hud-card chat-hero-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-brain"></i> Live Companion Dialogue</h3>
+              <div class="chat-header-actions">
+                <button type="button" class="hud-btn-sm" onclick="resetBhumiMemory()" title="Start fresh conversation memory"><i class="fa-solid fa-rotate"></i> Fresh Chat</button>
+                <button type="button" class="hud-btn-sm" onclick="switchTab('assistant')">Expand <i class="fa-solid fa-up-right-and-down-left-from-center"></i></button>
+              </div>
+            </div>
+
+            <div class="chat-history hero-chat" id="dashChatBox">
+              <div class="chat-msg ai-msg">
+                <div class="avatar"><i class="fa-solid fa-atom"></i></div>
+                <div class="bubble">Namaste! Main <b>BHUMI</b> hoon — aapki emotionally intelligent 3D AI companion. Bas <b>"Bhumi"</b> bolein ya neeche type karein!</div>
+              </div>
+            </div>
+
+            <div class="voice-status-bar" id="dashVoiceStatusBar" style="display: none;">
+              <span class="pulse-dot"></span>
+              <span id="dashVoiceStatusText">Listening... Speak clearly!</span>
+              <button type="button" class="voice-cancel-btn" onclick="stopListening()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="chat-input-row">
+              <button type="button" class="voice-mic-btn" id="dashMicBtn" title="Speak to BHUMI"><i class="fa-solid fa-microphone"></i></button>
+              <input type="text" id="dashTextInput" placeholder="Talk to BHUMI or command (e.g. 'open youtube', 'aaj mood off hai yaar')...">
+              <button type="button" class="send-btn" id="dashSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TELEMETRY & INSIGHTS ROW -->
+        <div class="grid-4" style="margin-top: 20px;">
+          <div class="hud-card metric-card tilt-card">
+            <div class="card-title"><i class="fa-solid fa-microchip"></i> Processor Load</div>
+            <div class="gauge-wrap">
+              <div class="gauge-val" id="dashCpuVal">0%</div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-cyan" id="dashCpuBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-footer" id="dashCpuInfo">Multi-Core System</div>
+          </div>
+
+          <div class="hud-card metric-card tilt-card">
+            <div class="card-title"><i class="fa-solid fa-memory"></i> Memory Allocated</div>
+            <div class="gauge-wrap">
+              <div class="gauge-val" id="dashRamVal">0%</div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-purple" id="dashRamBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-footer" id="dashRamInfo">Available: -- GB</div>
+          </div>
+
+          <div class="hud-card metric-card tilt-card">
+            <div class="card-title"><i class="fa-solid fa-hard-drive"></i> Primary Storage</div>
+            <div class="gauge-wrap">
+              <div class="gauge-val" id="dashDiskVal">0%</div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-cyan" id="dashDiskBar" style="width: 0%"></div></div>
+            </div>
+            <div class="metric-footer" id="dashDiskInfo">Free: -- GB</div>
+          </div>
+
+          <div class="hud-card metric-card tilt-card">
+            <div class="card-title"><i class="fa-solid fa-battery-half"></i> Power &amp; Battery</div>
+            <div class="gauge-wrap">
+              <div class="gauge-val" id="dashBatteryVal">100%</div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-green" id="dashBatteryBar" style="width: 100%"></div></div>
+            </div>
+            <div class="metric-footer" id="dashBatteryInfo">Power: Plugged In</div>
+          </div>
+        </div>
+
+        <!-- INSIGHTS CARDS -->
+        <div class="grid-2" style="margin-top: 4px;">
+          <div class="hud-card side-info-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-quote-left"></i> Daily Inspiration</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadQuote()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            </div>
+            <div class="quote-box" id="dashQuoteBox">
+              <p class="quote-text">"Loading daily inspiration..."</p>
+            </div>
+          </div>
+
+          <div class="hud-card side-info-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-sparkles"></i> Did You Know?</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadFact()"><i class="fa-solid fa-shuffle"></i> Next Fact</button>
+            </div>
+            <div class="fact-box" id="dashFactBox">
+              <p class="fact-text">"Loading random fact..."</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: VOICE & CHAT ASSISTANT CONSOLE -->
+      <section class="tab-pane" id="pane-assistant">
+        <div class="chat-full-container">
+          <div class="chat-header-panel">
+            <div class="panel-left">
+              <h2><i class="fa-solid fa-brain"></i> BHUMI Full Neural Console</h2>
+              <span class="subtext">Emotionally intelligent voice &amp; agentic execution console. Try saying "Bhumi"!</span>
+            </div>
+            <div class="panel-right">
+              <button type="button" class="hud-btn-outline" onclick="clearChat()"><i class="fa-solid fa-trash"></i> Clear Stream</button>
+            </div>
+          </div>
+
+          <div class="waveform-container" id="waveformContainer">
+            <canvas id="waveCanvas" height="40"></canvas>
+            <div class="listening-text" id="voiceListeningNotice" style="display: none;">
+              <span class="pulse-dot"></span> BHUMI is listening... Speak now!
+            </div>
+          </div>
+
+          <div class="chat-history full-history" id="fullChatBox">
+            <div class="chat-msg ai-msg">
+              <div class="avatar"><i class="fa-solid fa-atom"></i></div>
+              <div class="bubble">
+                Namaste! Main <b>BHUMI AI</b> hoon. Aap mujhse kisi friend ki tarah baat kar sakte hain ya seedhe commands bol sakte hain!
+                <div class="suggestion-chips">
+                  <span onclick="quickPrompt('open youtube')"><i class="fa-brands fa-youtube"></i> Open YouTube</span>
+                  <span onclick="quickPrompt('play song')"><i class="fa-solid fa-music"></i> Play Song</span>
+                  <span onclick="quickPrompt('open google')"><i class="fa-brands fa-google"></i> Open Google</span>
+                  <span onclick="quickPrompt('open notepad')"><i class="fa-solid fa-file-pen"></i> Open Notepad</span>
+                  <span onclick="quickPrompt('open calculator')"><i class="fa-solid fa-calculator"></i> Open Calculator</span>
+                  <span onclick="quickPrompt('weather in Delhi')"><i class="fa-solid fa-cloud-sun"></i> Weather Delhi</span>
+                  <span onclick="quickPrompt('tell me a joke')"><i class="fa-solid fa-face-smile"></i> Tell a Joke</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-row main-chat-bar">
+            <button type="button" class="voice-mic-btn large-mic" id="fullMicBtn" title="Speak to BHUMI">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
+            <input type="text" id="fullTextInput" placeholder="Speak 'Bhumi...' or type anything (e.g. 'open youtube', 'aaj thoda thak gaya hoon')...">
+            <button type="button" class="send-btn" id="fullSendBtn">
+              <span>Send</span> <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+          <div class="voice-status-bar" id="fullVoiceStatusBar" style="display: none;">
+            <span class="pulse-dot"></span>
+            <span id="fullVoiceStatusText">Listening to microphone... Speak now!</span>
+            <button type="button" class="voice-cancel-btn" onclick="stopListening()"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TELEMETRY & SYSTEM CONTROLS -->
+      <section class="tab-pane" id="pane-system">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-sliders"></i> Hardware Telemetry &amp; Machine Controls</h2>
+          <span class="subtext">Live resource utilization metrics and direct Windows operating system triggers.</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-brands fa-windows"></i> System Specs</h3></div>
+            <div class="specs-list" id="systemSpecsList">
+              <div class="spec-row"><span>Operating System</span><b id="specOs">--</b></div>
+              <div class="spec-row"><span>Processor</span><b id="specCpu">--</b></div>
+              <div class="spec-row"><span>Architecture</span><b id="specArch">--</b></div>
+              <div class="spec-row"><span>Physical Cores</span><b id="specCores">--</b></div>
+              <div class="spec-row"><span>Installed RAM</span><b id="specTotalRam">-- GB</b></div>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-volume-high"></i> Hardware Adjustments</h3></div>
+            <div class="control-group">
+              <label>Audio Volume</label>
+              <div class="vol-btn-row">
+                <button type="button" class="hud-btn-outline" onclick="triggerVolume('up')"><i class="fa-solid fa-volume-high"></i> Vol +</button>
+                <button type="button" class="hud-btn-outline" onclick="triggerVolume('down')"><i class="fa-solid fa-volume-low"></i> Vol -</button>
+                <button type="button" class="hud-btn-outline" onclick="triggerVolume('mute')"><i class="fa-solid fa-volume-xmark"></i> Mute</button>
+              </div>
+            </div>
+            <div class="control-group" style="margin-top: 20px;">
+              <label>Display Brightness (<span id="brightValDisplay">50%</span>)</label>
+              <input type="range" min="0" max="100" value="50" class="hud-slider" id="brightnessSlider" onchange="triggerBrightness(this.value)">
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-power-off"></i> Power Operations</h3></div>
+            <div class="power-buttons">
+              <button type="button" class="power-btn" onclick="triggerPower('lock')"><i class="fa-solid fa-lock"></i> Lock PC</button>
+              <button type="button" class="power-btn" onclick="triggerPower('sleep')"><i class="fa-solid fa-moon"></i> Sleep Mode</button>
+              <button type="button" class="power-btn" onclick="triggerPower('recycle_bin')"><i class="fa-solid fa-trash-can"></i> Empty Recycle Bin</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 20px;">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-memory"></i> Memory Diagnostics</h3></div>
+            <div class="chart-box">
+              <div class="chart-stat">Used: <b id="memUsedStat">-- GB</b></div>
+              <div class="chart-stat">Available: <b id="memAvailStat">-- GB</b></div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-purple" id="memBarStat" style="width: 0%"></div></div>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-hard-drive"></i> Storage Allocation</h3></div>
+            <div class="chart-box">
+              <div class="chart-stat">Used Space: <b id="diskUsedStat">-- GB</b></div>
+              <div class="chart-stat">Free Space: <b id="diskFreeStat">-- GB</b></div>
+              <div class="progress-bar-bg"><div class="progress-fill fill-cyan" id="diskBarStat" style="width: 0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-gauge"></i> Real-Time AI &amp; Audio Pipeline Performance</h3>
+            <button type="button" class="hud-btn-sm" onclick="loadPerformanceMetrics()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div id="perfMetricsGrid" class="storage-grid">
+            <div class="storage-stat-cell"><span>Startup Time</span><b id="perfStartupMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>Wake Detect Latency</span><b id="perfWakeMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>ASR Latency</span><b id="perfAsrMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>AI First Token</span><b id="perfAiFirstMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>AI Full Response</span><b id="perfAiFullMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>TTS First Audio</span><b id="perfTtsMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>Total End-to-End</span><b id="perfTotalMs">-- ms</b></div>
+            <div class="storage-stat-cell"><span>Audio Queue / Worker</span><b id="perfQueueInfo">0 ms / q=0</b></div>
+            <div class="storage-stat-cell"><span>Process CPU / RAM</span><b id="perfResInfo">--% / -- MB</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PRODUCTIVITY HUB -->
+      <section class="tab-pane" id="pane-productivity">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-list-check"></i> Productivity &amp; Workflow Suite</h2>
+          <span class="subtext">Todo manager, persistent note taking, and Pomodoro focus timer.</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="hud-card" style="grid-column: span 2;">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-tasks"></i> Task Checklist</h3>
+              <span class="badge-tag" id="todoCountBadge">0 Tasks</span>
+            </div>
+            <div class="todo-add-row">
+              <input type="text" id="todoInput" placeholder="Add a new task (e.g. 'Complete project review')...">
+              <button type="button" class="hud-btn" id="addTodoBtn"><i class="fa-solid fa-plus"></i> Add Task</button>
+            </div>
+            <ul class="todo-list" id="todoList">
+              <li class="empty-list">No pending tasks. Great job!</li>
+            </ul>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-stopwatch"></i> Pomodoro Timer</h3></div>
+            <div class="pomodoro-display">
+              <div class="timer-digits" id="pomodoroTime">25:00</div>
+              <div class="timer-controls">
+                <button type="button" class="hud-btn" id="startPomodoroBtn" onclick="togglePomodoro()"><i class="fa-solid fa-play"></i> Start Focus</button>
+                <button type="button" class="hud-btn-outline" onclick="resetPomodoro()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-file-lines"></i> Persistent Notes (notes.txt)</h3>
+            <button type="button" class="hud-btn-outline" onclick="clearNotes()"><i class="fa-solid fa-trash"></i> Clear All</button>
+          </div>
+          <div class="note-add-row">
+            <textarea id="noteInput" rows="2" placeholder="Write down a fast note or reminder..."></textarea>
+            <button type="button" class="hud-btn" onclick="saveNote()"><i class="fa-solid fa-bookmark"></i> Save Note</button>
+          </div>
+          <div class="notes-board" id="notesBoard">
+            <p class="empty-notes">No saved notes.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MEDIA STUDIO -->
+      <section class="tab-pane" id="pane-media">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-film"></i> Media &amp; Capture Studio</h2>
+          <span class="subtext">Capture full desktop screenshots, webcam portraits, and microphone recordings.</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="hud-card action-card">
+            <div class="card-icon"><i class="fa-solid fa-desktop"></i></div>
+            <h3>Capture Screenshot</h3>
+            <p>Takes instant desktop screen capture and saves to Screenshots directory.</p>
+            <button type="button" class="hud-btn" onclick="takeScreenshot()"><i class="fa-solid fa-camera"></i> Capture Screen</button>
+          </div>
+
+          <div class="hud-card action-card">
+            <div class="card-icon"><i class="fa-solid fa-video"></i></div>
+            <h3>Webcam Photo</h3>
+            <p>Captures snapshot from connected webcam into Photos directory.</p>
+            <button type="button" class="hud-btn" onclick="takePhoto()"><i class="fa-solid fa-user"></i> Snap Photo</button>
+          </div>
+
+          <div class="hud-card action-card">
+            <div class="card-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+            <h3>Audio Recorder</h3>
+            <p>Records a high-fidelity 10-second WAV voice clip to Recordings folder.</p>
+            <button type="button" class="hud-btn" onclick="recordAudio()"><i class="fa-solid fa-record-vinyl"></i> Record (10s)</button>
+          </div>
+        </div>
+
+        <div class="hud-card" style="margin-top: 20px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-images"></i> Recent Media Gallery</h3>
+            <button type="button" class="hud-btn-outline" onclick="loadGallery()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+          </div>
+          <div class="gallery-grid" id="galleryGrid">
+            <p class="empty-gallery">Loading media assets...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: UTILITY SUITE -->
+      <section class="tab-pane" id="pane-utilities">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Utility Suite &amp; Tools</h2>
+          <span class="subtext">QR code generator, secure password maker, currency &amp; unit calculators.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-qrcode"></i> QR Code Generator</h3></div>
+            <div class="tool-form">
+              <input type="text" id="qrInput" placeholder="Enter URL or text to encode...">
+              <button type="button" class="hud-btn" onclick="generateQR()"><i class="fa-solid fa-bolt"></i> Generate QR</button>
+            </div>
+            <div class="qr-preview-area" id="qrPreviewArea">
+              <span class="placeholder-text">QR preview will display here.</span>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-key"></i> Password Generator</h3></div>
+            <div class="tool-form">
+              <label>Length: <b id="passLengthLabel">16</b></label>
+              <input type="range" min="8" max="48" value="16" class="hud-slider" id="passLengthSlider" oninput="document.getElementById('passLengthLabel').innerText = this.value">
+              <button type="button" class="hud-btn" onclick="generatePassword()"><i class="fa-solid fa-shield-halved"></i> Generate Safe Password</button>
+            </div>
+            <div class="password-result-box" id="passwordResultBox">
+              <input type="text" readonly id="passOutput" placeholder="Your generated password...">
+              <button type="button" class="hud-btn-outline" onclick="copyPassword()"><i class="fa-solid fa-copy"></i> Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 20px;">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-money-bill-transfer"></i> Currency Converter</h3></div>
+            <div class="converter-row">
+              <input type="number" id="currAmount" value="100" style="width: 100px;">
+              <select id="currFrom">
+                <option value="USD" selected>USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD ($)</option>
+              </select>
+              <span>to</span>
+              <select id="currTo">
+                <option value="INR" selected>INR (₹)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+              <button type="button" class="hud-btn" onclick="convertCurrency()"><i class="fa-solid fa-arrow-right-arrow-left"></i> Convert</button>
+            </div>
+            <div class="calc-result" id="currResultText">Result: --</div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-calculator"></i> Math Evaluator</h3></div>
+            <div class="tool-form">
+              <input type="text" id="mathInput" placeholder="e.g. (45 * 12) + 250 or 2 power 8...">
+              <button type="button" class="hud-btn" onclick="calculateMath()"><i class="fa-solid fa-equals"></i> Calculate</button>
+            </div>
+            <div class="calc-result" id="mathResultText">Result: --</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: WEATHER & NEWS -->
+      <section class="tab-pane" id="pane-weather-news">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-earth-americas"></i> Live Weather &amp; Intelligence Feeds</h2>
+          <span class="subtext">Real-time meteorology and breaking headlines aggregator.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card weather-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-cloud-sun"></i> Weather Forecast</h3>
+              <div class="weather-search">
+                <input type="text" id="weatherCityInput" placeholder="City name..." value="Delhi">
+                <button type="button" class="hud-btn-sm" onclick="fetchWeather()"><i class="fa-solid fa-magnifying-glass"></i></button>
+              </div>
+            </div>
+            <div class="weather-content" id="weatherContent">
+              <div class="weather-temp-hero">
+                <span class="temp-big" id="weatherTemp">--°C</span>
+                <span class="weather-desc" id="weatherDesc">Loading forecast...</span>
+              </div>
+              <div class="weather-details-row">
+                <div class="w-item"><i class="fa-solid fa-location-dot"></i> <span id="weatherCity">--</span></div>
+                <div class="w-item"><i class="fa-solid fa-droplet"></i> Humidity: <span id="weatherHumidity">--%</span></div>
+                <div class="w-item"><i class="fa-solid fa-wind"></i> Wind: <span id="weatherWind">-- km/h</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-card news-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-newspaper"></i> Top Headlines</h3>
+              <button type="button" class="hud-btn-sm" onclick="fetchNews()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+            </div>
+            <div class="news-feed-list" id="newsFeedList">
+              <p class="loading-news">Fetching top headlines...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: AUDIT LOGS -->
+      <section class="tab-pane" id="pane-logs">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-terminal"></i> Command History &amp; Audit Trail</h2>
+          <span class="subtext">Historical record of user commands, system executions, and assistant responses.</span>
+        </div>
+
+        <div class="hud-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Activity Logs</h3>
+            <button type="button" class="hud-btn-outline" onclick="fetchLogs()"><i class="fa-solid fa-rotate-right"></i> Refresh Logs</button>
+          </div>
+          <div class="logs-terminal" id="logsTerminal">
+            <p class="loading-logs">Loading command logs...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: WHATSAPP HUB -->
+      <section class="tab-pane" id="pane-whatsapp">
+        <div class="section-header">
+          <h2><i class="fa-brands fa-whatsapp"></i> WhatsApp Smart Assistant Hub</h2>
+          <span class="subtext">Logged-in WhatsApp Web session integration (CDP), real-time incoming feed, replies &amp; privacy rules.</span>
+        </div>
+
+        <div class="hud-card" style="margin-bottom: 16px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-plug"></i> Session &amp; Privacy Controls</h3>
+            <span class="badge-pill" id="waStatusBadge">Disabled</span>
+          </div>
+          <div class="wa-controls-row">
+            <label class="pill-toggle-row"><input type="checkbox" id="waEnabledToggle" onchange="toggleWhatsAppEnabled(this.checked)"> Enable WhatsApp Integration</label>
+            <label class="pill-toggle-row"><input type="checkbox" id="waSpeakToggle" onchange="toggleWhatsAppSetting('speak_incoming', this.checked)"> Speak Incoming Messages</label>
+            <label class="pill-toggle-row"><input type="checkbox" id="waAutoReplyToggle" onchange="toggleWhatsAppSetting('auto_reply_enabled', this.checked)"> Auto-Reply Rules (Strict Opt-In)</label>
+          </div>
+          <div class="wa-actions-row">
+            <button type="button" class="hud-btn" onclick="autoConnectWhatsAppAndPerms()"><i class="fa-solid fa-bolt"></i> Auto-Connect WhatsApp &amp; Grant All Permissions</button>
+            <button type="button" class="hud-btn-outline" onclick="launchWhatsAppBrowser()"><i class="fa-solid fa-window-restore"></i> Launch WhatsApp Web (QR)</button>
+            <button type="button" class="hud-btn-outline" onclick="pollWhatsAppNow()"><i class="fa-solid fa-rotate"></i> Sync Now</button>
+            <button type="button" class="hud-btn-outline" onclick="summarizeWhatsAppUnread()"><i class="fa-solid fa-wand-magic-sparkles"></i> Summarize Unread</button>
+            <button type="button" class="hud-btn-outline" onclick="suggestWhatsAppReply()"><i class="fa-solid fa-reply"></i> Suggest Reply</button>
+            <button type="button" class="hud-btn-outline" style="border-color:#ff5c7c;color:#ff8fa3;" onclick="disconnectWhatsApp()"><i class="fa-solid fa-link-slash"></i> Disconnect</button>
+          </div>
+          <p class="subtext" id="waSessionHint" style="margin-top:8px;">Works automatically with logged-in Windows WhatsApp Desktop AND/OR Chrome WhatsApp Web (port 9222). Click Auto-Connect above to enable all permissions &amp; sync.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-inbox"></i> Recent &amp; Unread Feed</h3>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="waSearchInput" placeholder="Search contact/text..." style="padding:5px 8px;border-radius:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(0,245,255,0.2);color:#fff;">
+                <button type="button" class="hud-btn-sm" onclick="loadWhatsAppMessages()"><i class="fa-solid fa-magnifying-glass"></i></button>
+              </div>
+            </div>
+            <div id="waFeedList" class="wa-list-container"><p class="empty-list">Enable &amp; sync WhatsApp to view incoming messages.</p></div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-paper-plane"></i> Compose, Schedule &amp; Contacts</h3>
+            </div>
+            <div class="wa-compose-box">
+              <input type="text" id="waRecipientInput" placeholder="Contact name (e.g. Rahul Sharma, Mummy)" class="wa-input">
+              <textarea id="waMessageInput" rows="3" placeholder="Type message or draft reply..." class="wa-input"></textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="hud-btn" onclick="sendWhatsAppFromUI()"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+                <input type="datetime-local" id="waScheduleInput" class="wa-input" style="max-width:210px;">
+                <button type="button" class="hud-btn-outline" onclick="scheduleWhatsAppFromUI()"><i class="fa-solid fa-clock"></i> Schedule</button>
+              </div>
+            </div>
+            <h4 style="margin-top:14px;color:var(--neon-cyan);">Contact Preferences (Mute / Priority)</h4>
+            <div id="waContactsList" class="wa-list-container" style="max-height:150px;"></div>
+            <h4 style="margin-top:12px;color:var(--neon-cyan);">Scheduled Queue</h4>
+            <div id="waScheduledList" class="wa-list-container" style="max-height:120px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10B: DAILY PRIORITY TASKS & SMART INBOX FOLLOW-UPS -->
+      <section class="tab-pane" id="pane-priorities">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-bullseye"></i> Daily Priority Tasks &amp; Smart Inbox Follow-Ups</h2>
+          <span class="subtext">Manage today's CRITICAL/HIGH/MEDIUM/LOW priorities, % completion check-ins, and message follow-up approvals.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-list-ol"></i> Today's Priority Tasks</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="hud-btn-sm" onclick="loadPriorityReport('daily')">Daily Report</button>
+                <button type="button" class="hud-btn-sm" onclick="loadPriorityReport('weekly')">Weekly Report</button>
+                <button type="button" class="hud-btn-sm" onclick="carryForwardPrioritiesUI()"><i class="fa-solid fa-forward-step"></i> Carry Forward</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <input type="text" id="priorityBatchInput" class="wa-input" style="flex:1;min-width:200px;margin-bottom:0;" placeholder="e.g. 1. Java DSA complete karna. 2. Assignment submit karna.">
+              <button type="button" class="hud-btn-sm" onclick="addPriorityTasksFromUI()">Save Priorities</button>
+            </div>
+            <div style="display:flex;gap:12px;margin-bottom:10px;align-items:center;font-size:0.84rem;flex-wrap:wrap;">
+              <label class="pill-toggle-row"><input type="checkbox" id="setPriorityCheckinToggle" onchange="updatePrivacySetting('priority_checkin_enabled', this.checked)"> Smart Progress Check-ins</label>
+              <button type="button" class="hud-btn-sm" onclick="triggerPriorityCheckinUI()">Check-in Now</button>
+              <span id="prioritiesStatsLabel" style="color:var(--neon-cyan);">0% overall</span>
+            </div>
+            <div id="prioritiesListBox" class="wa-list-container"><p class="empty-list">No priority tasks set for today.</p></div>
+            <div id="priorityReportBox" class="subtext" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-inbox"></i> Smart Inbox Follow-Ups (Approval Required)</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadFollowupsPanel()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="followupContactInput" class="wa-input" style="max-width:130px;margin-bottom:0;" placeholder="Contact">
+              <input type="text" id="followupSummaryInput" class="wa-input" style="flex:1;margin-bottom:0;" placeholder="Follow-up note...">
+              <button type="button" class="hud-btn-sm" onclick="addFollowupFromUI()">Add</button>
+            </div>
+            <div id="followupsListBox" class="wa-list-container"><p class="empty-list">No follow-up suggestions yet.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10C: AI MODELS (GEMINI + OLLAMA), VOICE & SCREEN VISION OCR -->
+      <section class="tab-pane" id="pane-brain-vision">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-microscope"></i> AI Models (Cloud/Local Ollama), Voice &amp; Screen Vision OCR</h2>
+          <span class="subtext">Configure Gemini / 16GB RAM local Ollama models, customize Indian voice speed/pitch/avatar plugin, or analyze your screen on demand.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-microchip"></i> Hybrid AI Engine &amp; Offline Ollama</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadBrainVisionPanel()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <div id="aiModelStatusBox" class="storage-grid" style="margin-bottom:10px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+              <select id="aiModeSelect" class="wa-input" style="max-width:150px;margin-bottom:0;">
+                <option value="auto">Auto (Cloud + Local Fallback)</option>
+                <option value="cloud">Cloud Only (Gemini)</option>
+                <option value="offline">Offline Only (Ollama)</option>
+              </select>
+              <select id="ollamaModelSelect" class="wa-input" style="max-width:170px;margin-bottom:0;">
+                <option value="qwen2.5:3b">qwen2.5:3b (Recommended 3B)</option>
+                <option value="llama3.2:3b">llama3.2:3b (3B)</option>
+                <option value="phi3.5:3.8b">phi3.5:3.8b (3.8B Code)</option>
+                <option value="gemma2:2b">gemma2:2b (Lightest 2B)</option>
+              </select>
+              <button type="button" class="hud-btn-sm" onclick="saveAiModelConfig()">Apply Model Config</button>
+            </div>
+            <p class="subtext">Laptop Hardware Policy: Intel i5-12500H / 16 GB RAM — runs one quantized 2B–4B local model at a time.</p>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-sliders"></i> Voice Personalization &amp; Avatar Skin</h3></div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Voice Speed</span>
+                <input type="range" id="voiceSpeedSlider" min="0.75" max="1.35" step="0.05" value="1.05" oninput="document.getElementById('voiceSpeedVal').textContent=this.value+'x'">
+                <b id="voiceSpeedVal">1.05x</b>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Volume</span>
+                <input type="range" id="voiceVolSlider" min="0" max="1" step="0.05" value="1" oninput="document.getElementById('voiceVolVal').textContent=Math.round(this.value*100)+'%'">
+                <b id="voiceVolVal">100%</b>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Voice Profile</span>
+                <select id="voiceNameSelect" class="wa-input" style="margin-bottom:0;">
+                  <option value="hi-IN-SwaraNeural">Swara (Hindi/Hinglish Warm)</option>
+                  <option value="en-IN-NeerjaNeural">Neerja (Indian English)</option>
+                </select>
+                <button type="button" class="hud-btn-sm" onclick="saveVoiceCustomization()">Save Voice</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Avatar Plugin</span>
+                <select id="avatarPluginSelect" class="wa-input" style="margin-bottom:0;" onchange="switchAvatarPluginUI(this.value)">
+                  <option value="bhumi-holo-avatar">BHUMI Anime Companion Rig (Default)</option>
+                  <option value="neural-orb">3D Neural Particle Orb</option>
+                  <option value="external-vrm-bridge">Licensed GLB / VRM 3D Avatar</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Animation Quality</span>
+                <select id="animationQualitySelect" class="wa-input" style="margin-bottom:0;" onchange="updatePrivacySetting('animation_quality', this.value)">
+                  <option value="low">Low (CPU Saver)</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="high">High (60fps)</option>
+                </select>
+              </div>
+              <div id="voiceCapsBox" class="subtext"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-card" style="margin-top:16px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-masks-theater"></i> Companion Personality &amp; Playful Jealousy</h3>
+            <span id="personalityActiveLabel" class="subtext" style="color:var(--neon-cyan);">Default: Cute + Mildly Jealous</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <select id="personalityIntensitySelect" class="wa-input" style="max-width:280px;margin-bottom:0;">
+              <option value="professional">1. Professional (No Jealousy)</option>
+              <option value="friendly">2. Friendly (Light Teasing)</option>
+              <option value="cute">3. Cute (Expressive &amp; Humorous)</option>
+              <option value="playfully_jealous">4. Playfully Jealous (Default)</option>
+              <option value="extra_expressive">5. Extra Expressive (Lively &amp; Respectful)</option>
+            </select>
+            <label class="pill-toggle-row"><input type="checkbox" id="jealousyEnabledToggle" checked> Enable Playful Jealousy &amp; Teasing</label>
+            <button type="button" class="hud-btn-sm" onclick="savePersonalityConfig()">Save Personality</button>
+          </div>
+          <p class="subtext" style="margin-top:8px;">BHUMI switches automatically to warm Support Mode whenever you feel stressed, upset, or discuss serious work/family matters.</p>
+        </div>
+
+        <div class="hud-card" style="margin-top:16px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-eye"></i> Explicit Screen Vision &amp; Offline WinRT OCR</h3>
+            <label class="pill-toggle-row"><input type="checkbox" id="setScreenVisionToggle" onchange="updatePrivacySetting('allow_screen_vision', this.checked)"> Allow On-Demand Screen Capture</label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input type="text" id="visionQuestionInput" class="wa-input" style="flex:1;margin-bottom:0;" value="Mere screen par kya open hai aur agar koi error hai toh samjhao?">
+            <input type="file" id="visionFileInput" accept="image/*" style="max-width:210px;color:#8fd9ff;">
+            <button type="button" class="hud-btn" onclick="analyzeScreenFromUI()"><i class="fa-solid fa-camera-retro"></i> Analyze Screen / Image</button>
+          </div>
+          <pre id="visionResultBox" class="logs-terminal" style="min-height:110px;white-space:pre-wrap;">Screen Vision runs ONLY when you click Analyze or say "Bhumi, meri screen dekho".</pre>
+        </div>
+      </section>
+
+      <!-- TAB: REAL-TIME VOICE PIPELINE, WAKE WORD & HARDWARE DIAGNOSTICS -->
+      <section class="tab-pane" id="pane-voice">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-wave-square"></i> Voice Pipeline, Wake Word ("Bhumi") &amp; Hardware Diagnostics</h2>
+          <span class="subtext">100% live audio device telemetry, Silero+WebRTC VAD levels, barge-in echo guard, wake enrollment, and offline speech models.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-microphone-lines"></i> Live Audio Input &amp; Hardware VU Meter</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadVoiceDiagnosticsPanel()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
+              <label for="voiceMicSelect" style="font-size:0.84rem;color:#93c5fd;">Active Microphone</label>
+              <select id="voiceMicSelect" class="wa-input" style="flex:1;min-width:210px;margin-bottom:0;" onchange="changeMicDeviceUI(this.value)"></select>
+            </div>
+
+            <div class="voice-vu-wrap">
+              <div class="voice-vu-labels">
+                <span>Signal RMS: <b id="diagRmsVal">0.0</b> (<span id="diagDbVal">-90.0</span> dB)</span>
+                <span>Noise Floor: <b id="diagNoiseVal">80.0</b></span>
+              </div>
+              <div class="voice-vu-track">
+                <div class="voice-vu-fill" id="diagVuFill" style="width:0%;"></div>
+              </div>
+              <div class="voice-vu-labels" style="margin-top:6px;">
+                <span>VAD Stage: <b id="diagVadStage">SILENCE</b></span>
+                <span>Silero Speech Prob: <b id="diagVadProb">0.000</b></span>
+              </div>
+            </div>
+
+            <div class="voice-test-actions">
+              <button type="button" class="hud-btn" onclick="runVoiceMicTest()"><i class="fa-solid fa-ear-listen"></i> Mic Test (1.6s)</button>
+              <button type="button" class="hud-btn-outline" onclick="calibrateRoomNoiseUI()"><i class="fa-solid fa-sliders"></i> Calibrate Noise</button>
+              <button type="button" class="hud-btn-outline" onclick="enrollWakeWordUI()"><i class="fa-solid fa-fingerprint"></i> Enroll "Bhumi"</button>
+              <button type="button" class="hud-btn-outline" onclick="runVoiceTtsTest()"><i class="fa-solid fa-volume-high"></i> Test Speaker</button>
+              <button type="button" class="hud-btn-outline" onclick="triggerBargeIn()"><i class="fa-solid fa-hand"></i> Barge-In Test</button>
+            </div>
+            <pre id="voiceTestResultBox" class="logs-terminal" style="min-height:84px;margin-top:10px;white-space:pre-wrap;">Run a real microphone test, noise floor calibration, or speaker test above.</pre>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-sliders"></i> Wake Word, VAD &amp; Barge-In Tuning</h3>
+              <button type="button" class="hud-btn-sm" onclick="saveVoicePipelineSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Pipeline</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:0.86rem;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span style="min-width:140px;">Wake Phrase</span>
+                <input type="text" id="voiceWakeWordInput" class="wa-input" value="Bhumi" readonly style="max-width:160px;margin-bottom:0;">
+                <span class="subtext">Single-word wake</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span style="min-width:140px;">Wake Sensitivity</span>
+                <input type="range" id="voiceWakeSensSlider" min="0.25" max="0.95" step="0.05" value="0.68" oninput="document.getElementById('voiceWakeSensVal').textContent=this.value">
+                <b id="voiceWakeSensVal">0.68</b>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span style="min-width:140px;">VAD Sensitivity</span>
+                <input type="range" id="voiceVadSensSlider" min="0.25" max="0.95" step="0.05" value="0.65" oninput="document.getElementById('voiceVadSensVal').textContent=this.value">
+                <b id="voiceVadSensVal">0.65</b>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span style="min-width:140px;">Pause Tolerance</span>
+                <input type="range" id="voicePauseMsSlider" min="500" max="2400" step="50" value="1150" oninput="document.getElementById('voicePauseMsVal').textContent=this.value+'ms'">
+                <b id="voicePauseMsVal">1150ms</b>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <select id="voiceEngineSelect" class="wa-input" style="max-width:160px;margin-bottom:0;">
+                  <option value="auto">ASR: Auto Hybrid</option>
+                  <option value="whisper">ASR: Offline Whisper</option>
+                  <option value="google">ASR: Google Cloud</option>
+                  <option value="vosk">ASR: Offline Vosk</option>
+                </select>
+                <select id="voiceModelSizeSelect" class="wa-input" style="max-width:140px;margin-bottom:0;">
+                  <option value="tiny">Model: tiny</option>
+                  <option value="base">Model: base</option>
+                </select>
+                <select id="voiceLangSelect" class="wa-input" style="max-width:130px;margin-bottom:0;">
+                  <option value="auto">Lang: Auto</option>
+                  <option value="en-IN">Lang: en-IN</option>
+                  <option value="hi-IN">Lang: hi-IN</option>
+                </select>
+              </div>
+              <label class="pill-toggle-row"><input type="checkbox" id="voiceNoiseRedToggle" checked> Spectral Noise Reduction</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="voiceEchoCancelToggle" checked> Self-Echo Guard (Reject Speaker Bleed)</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="voiceBargeInToggle" checked> Double-Talk Barge-In (Interrupt BHUMI)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-gauge-high"></i> Real-Time Diagnostics Telemetry</h3></div>
+            <div class="storage-grid" id="voiceDiagGrid">
+              <div class="storage-stat-cell"><span>Conversation Stage</span><b id="diagConvStage">--</b></div>
+              <div class="storage-stat-cell"><span>Wake Score / Thr</span><b id="diagWakeScore">0.00 / 0.56</b></div>
+              <div class="storage-stat-cell"><span>ASR Engine</span><b id="diagLastEngine">--</b></div>
+              <div class="storage-stat-cell"><span>ASR Latency</span><b id="diagLastLatency">0 ms</b></div>
+              <div class="storage-stat-cell"><span>Last Confidence</span><b id="diagLastConf">0.00</b></div>
+              <div class="storage-stat-cell"><span>Barge-Ins / Echo Drops</span><b id="diagBargeEcho">0 / 0</b></div>
+            </div>
+            <div class="subtext" style="margin-top:10px;">Last Recognized Transcript: <b id="diagLastTranscript" style="color:#7df9ff;">(none yet)</b></div>
+            <div class="subtext" id="diagErrorText" style="color:#fda4af;margin-top:4px;"></div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-cubes"></i> Local Offline Models (WDAC Safe)</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadVoiceModelsStatus()"><i class="fa-solid fa-rotate"></i> Check</button>
+            </div>
+            <div id="voiceModelsGrid" class="storage-grid">Loading offline models status...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 10: PRIVACY, MEMORY, REMINDERS & STORAGE -->
+      <section class="tab-pane" id="pane-settings">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-shield-halved"></i> Privacy, Persistent Reminders, Memory &amp; Storage</h2>
+          <span class="subtext">Manage BHUMI quiet hours, SQLite reminders, long-term personal memory, backups &amp; log retention.</span>
+        </div>
+
+        <div class="grid-2">
+          <div class="hud-card">
+            <div class="card-header"><h3><i class="fa-solid fa-sliders"></i> Privacy, Sleep &amp; Disturbance Controls</h3></div>
+            <div class="wa-controls-row" style="flex-direction:column;align-items:flex-start;gap:10px;">
+              <label class="pill-toggle-row"><input type="checkbox" id="setWakeWordToggle" onchange="updatePrivacySetting('wake_word_enabled', this.checked)"> Enable "Bhumi" Wake Word</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setDndToggle" onchange="updatePrivacySetting('dnd_enabled', this.checked)"> Do Not Disturb (Silence Voice &amp; Interruptions)</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setManualMuteToggle" onchange="updatePrivacySetting('manual_mute', this.checked)"> Manual Mute (Block All Audio Output)</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setNotifSoundToggle" onchange="updatePrivacySetting('notification_sound_enabled', this.checked)"> Spoken Notification Alerts</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setCriticalSleepToggle" onchange="updatePrivacySetting('allow_critical_reminders_during_sleep', this.checked)"> Allow Critical Reminders During Sleep</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setStartStandbyToggle" onchange="updatePrivacySetting('start_in_standby', this.checked)"> Start in Wake-Word Standby Mode</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setDesktopNotifToggle" onchange="updatePrivacySetting('allow_desktop_notifications', this.checked)"> Windows Desktop Notifications</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setDesktopAutoToggle" onchange="updatePrivacySetting('allow_desktop_automation', this.checked)" checked> Allow Desktop App Launching &amp; Automation</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setBrowserAutoToggle" onchange="updatePrivacySetting('allow_browser_automation', this.checked)" checked> Allow Browser Tab &amp; Web Launching</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="hud-btn-sm" onclick="enableAllPermissionsUI()"><i class="fa-solid fa-unlock-keyhole"></i> Allow All Desktop &amp; Web Permissions</button>
+              </div>
+              <label class="pill-toggle-row"><input type="checkbox" id="setQuietHoursToggle" onchange="updatePrivacySetting('quiet_hours_enabled', this.checked)"> Enable Quiet Hours (No TTS/Toast Alerts)</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span>Quiet Hours</span><input type="time" id="setQuietStart" class="wa-input" style="width:115px;">
+                <span>to</span><input type="time" id="setQuietEnd" class="wa-input" style="width:115px;">
+                <button type="button" class="hud-btn-sm" onclick="saveQuietHoursWindow()">Save</button>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span>Conversation Timeout (sec)</span>
+                <input type="number" id="setConvTimeoutInput" min="0" max="3600" class="wa-input" style="width:95px;">
+                <button type="button" class="hud-btn-sm" onclick="saveConversationTimeout()">Save</button>
+              </div>
+              <label class="pill-toggle-row"><input type="checkbox" id="setIdleToggle" onchange="updatePrivacySetting('idle_companion_enabled', this.checked)"> Allow Idle Proactive Check-ins (Opt-In)</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setProEnabledToggle" onchange="updateProactiveSettingUI('enabled', this.checked)" checked> Smart Proactive Task &amp; Reminder Check-ins</label>
+              <label class="pill-toggle-row"><input type="checkbox" id="setBusyModeToggle" onchange="updateProactiveSettingUI('busy_mode', this.checked)"> Busy / Meeting Suppression Mode</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span>Proactive Cooldown (min)</span><input type="number" id="setProCooldownInput" min="1" max="240" value="30" class="wa-input" style="width:75px;">
+                <span>Daily Max</span><input type="number" id="setProMaxInput" min="1" max="50" value="6" class="wa-input" style="width:70px;">
+                <button type="button" class="hud-btn-sm" onclick="saveProactiveLimitsUI()">Save</button>
+                <button type="button" class="hud-btn-sm" onclick="evaluateProactiveNow()">Check-In Now</button>
+              </div>
+              <label class="pill-toggle-row"><input type="checkbox" id="setReminderFollowupToggle" onchange="updatePrivacySetting('reminder_followup_enabled', this.checked)"> Proactive Reminder Follow-Ups</label>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span>Missed Reminders Policy</span>
+                <select id="missedReminderPolicySelect" class="wa-input" style="width:175px;margin-bottom:0;" onchange="updatePrivacySetting('missed_reminder_policy', this.value)">
+                  <option value="deliver">Deliver on Restart</option>
+                  <option value="queue_summary">Queue Follow-Up</option>
+                  <option value="skip">Skip Overdue</option>
+                </select>
+              </div>
+              <label class="pill-toggle-row"><input type="checkbox" id="setWinAutostartToggle" onchange="toggleWindowsAutostartUI(this.checked)"> Windows Startup Auto-Start (User-Controlled)</label>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-database"></i> Storage, Backups &amp; Log Cleanup</h3>
+              <button type="button" class="hud-btn-sm" onclick="loadStoragePanel()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <div id="storageStatsBox" class="storage-grid">Loading storage usage...</div>
+            <div class="wa-actions-row" style="margin-top:10px;">
+              <button type="button" class="hud-btn" onclick="createDatabaseBackup()"><i class="fa-solid fa-download"></i> Create DB Backup</button>
+              <button type="button" class="hud-btn-outline" onclick="cleanupStorageNow()"><i class="fa-solid fa-broom"></i> Clean Old Logs &amp; Cache</button>
+            </div>
+            <div id="backupListBox" class="wa-list-container" style="max-height:140px;margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-bell"></i> Persistent Reminders</h3>
+              <input type="text" id="reminderSearchInput" class="wa-input" style="max-width:165px;margin-bottom:0;" placeholder="Search reminders..." oninput="searchRemindersUI(this.value)">
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="newReminderInput" class="wa-input" placeholder="e.g. Kal subah 7 baje utha dena">
+              <button type="button" class="hud-btn-sm" onclick="addReminderFromUI()">Add</button>
+            </div>
+            <div id="remindersListBox" class="wa-list-container" style="max-height:190px;"></div>
+          </div>
+
+          <div class="hud-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-brain"></i> Personal Long-Term Memory</h3>
+              <input type="text" id="memorySearchInput" class="wa-input" style="max-width:140px;margin-bottom:0;" placeholder="Semantic search..." oninput="searchMemoriesUI(this.value)">
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <input type="text" id="newMemoryInput" class="wa-input" placeholder="Save a preference or fact...">
+              <button type="button" class="hud-btn-sm" onclick="addMemoryFromUI()">Save</button>
+              <button type="button" class="hud-btn-outline" onclick="exportMemoryUI()" title="Export structured JSON"><i class="fa-solid fa-file-export"></i></button>
+              <button type="button" class="hud-btn-outline" onclick="resetMemoryUI()" title="Clear personal memory"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div id="memoriesListBox" class="wa-list-container" style="max-height:190px;"></div>
+          </div>
+        </div>
+
+        <div class="hud-card" style="margin-top:16px;">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-gears"></i> Background Services &amp; Lifecycle Control</h3>
+            <button type="button" class="hud-btn-sm" onclick="loadServicesPanel()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+          <div id="servicesStatusBox" class="storage-grid" style="margin-bottom:10px;">Loading services...</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="hud-btn-sm" onclick="controlServiceUI('scheduler','restart')">Restart Scheduler</button>
+            <button type="button" class="hud-btn-sm" onclick="controlServiceUI('scheduler','stop')">Stop Scheduler</button>
+            <button type="button" class="hud-btn-sm" onclick="controlServiceUI('whatsapp','restart')">Restart WhatsApp Poller</button>
+            <button type="button" class="hud-btn-sm" onclick="controlServiceUI('whatsapp','stop')">Stop WhatsApp Poller</button>
+          </div>
+          <p class="subtext" style="margin-top:8px;">Note: Reminders and WhatsApp polling require BHUMI backend server running on Windows; Windows shutdown pauses jobs until next restart (overdue recovery runs automatically).</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL FOR SENSITIVE / AMBIGUOUS ACTIONS -->
+  <div id="confirmActionModal" class="hud-widget-modal" style="display: none;">
+    <div class="widget-card" style="max-width:440px;">
+      <div class="widget-header">
+        <span><i class="fa-solid fa-triangle-exclamation"></i> Action Confirmation Required</span>
+        <button type="button" class="widget-close-btn" onclick="resolvePendingConfirm(false)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="confirmActionMessage" style="margin:12px 0;line-height:1.5;color:#e6f7ff;"></p>
+      <div id="confirmCandidatesRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+      <div class="widget-footer">
+        <button type="button" class="hud-btn-outline" onclick="resolvePendingConfirm(false)">Cancel</button>
+        <button type="button" class="hud-btn" id="confirmApproveBtn" onclick="resolvePendingConfirm(true)">Confirm &amp; Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING HUD CALCULATOR WIDGET MODAL -->
+  <div id="hudCalculatorModal" class="hud-widget-modal" style="display: none;">
+    <div class="widget-card calc-widget">
+      <div class="widget-header">
+        <span><i class="fa-solid fa-calculator"></i> BHUMI Smart Calculator</span>
+        <div class="widget-header-btns">
+          <a href="calculator:" class="widget-uri-link" title="Open Windows Calculator App"><i class="fa-brands fa-windows"></i> Win Calc</a>
+          <button type="button" class="widget-close-btn" onclick="closeHudWidget('hudCalculatorModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <input type="text" id="hudCalcDisplay" class="calc-display" value="0" readonly>
+      <div class="calc-grid">
+        <button type="button" class="calc-key fn" onclick="hudCalcKey('C')">C</button>
+        <button type="button" class="calc-key fn" onclick="hudCalcKey('BACK')">⌫</button>
+        <button type="button" class="calc-key fn" onclick="hudCalcKey('%')">%</button>
+        <button type="button" class="calc-key op" onclick="hudCalcKey('/')">÷</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('7')">7</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('8')">8</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('9')">9</button>
+        <button type="button" class="calc-key op" onclick="hudCalcKey('*')">×</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('4')">4</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('5')">5</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('6')">6</button>
+        <button type="button" class="calc-key op" onclick="hudCalcKey('-')">−</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('1')">1</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('2')">2</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('3')">3</button>
+        <button type="button" class="calc-key op" onclick="hudCalcKey('+')">+</button>
+        <button type="button" class="calc-key wide" onclick="hudCalcKey('0')">0</button>
+        <button type="button" class="calc-key" onclick="hudCalcKey('.')">.</button>
+        <button type="button" class="calc-key eq" onclick="hudCalcKey('=')">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING HUD NOTEPAD WIDGET MODAL -->
+  <div id="hudNotepadModal" class="hud-widget-modal" style="display: none;">
+    <div class="widget-card notepad-widget">
+      <div class="widget-header">
+        <span><i class="fa-solid fa-file-pen"></i> BHUMI Quick Notepad</span>
+        <button type="button" class="widget-close-btn" onclick="closeHudWidget('hudNotepadModal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <textarea id="hudNotepadArea" class="notepad-area" rows="8" placeholder="Yahan apne notes likhein... Save dabate hi BHUMI database mein save ho jayega!"></textarea>
+      <div class="widget-footer">
+        <button type="button" class="hud-btn-outline" onclick="closeHudWidget('hudNotepadModal')">Close</button>
+        <button type="button" class="hud-btn" onclick="saveHudNotepad()"><i class="fa-solid fa-floppy-disk"></i> Save to Notes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="avatar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
